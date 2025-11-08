@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Certificat médical – CPTS Ouest Rhodanien</title>
+<style>
+  :root{
+    --primary:#0b66c3;
+    --ink:#111;
+    --muted:#555;
+    --border:#d7dbe0;
+    --bg:#f7f9fc;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  .wrap{display:grid;grid-template-columns:420px 1fr;min-height:100vh;}
+  aside{background:var(--bg);padding:24px;border-right:1px solid var(--border);overflow:auto}
+  main{padding:24px;overflow:auto}
+  h1{font-size:18px;margin:0 0 16px}
+  h2{font-size:14px;margin:24px 0 8px;color:var(--muted)}
+  label{display:block;font-size:12px;color:var(--muted);margin:10px 0 6px}
+  input[type=text],input[type=date],input[type=number],textarea,select{
+    width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;background:#fff;
+  }
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .card{border:1px solid var(--border);border-radius:14px;background:#fff;padding:18px}
+  .btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+  button{border:1px solid var(--border);background:#fff;padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer;}
+  button.primary{background:var(--primary);color:#fff;border-color:transparent}
+  .preview-wrap{display:flex;justify-content:center}
+  .certificate{width:794px;min-height:1123px;position:relative;background:#fff;border:1px solid var(--border);border-radius:6px;padding:48px}
+  .cert-header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:18px}
+  .org{font-weight:700;font-size:16px}
+  .title{font-size:20px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;text-align:center;margin:16px 0 8px}
+  .sub{font-size:12px;text-align:center;margin-bottom:22px;color:#333}
+  .field{margin:10px 0;font-size:15px}
+  .field .lab{color:#555}
+  .grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+  .sign-row{display:flex;justify-content:space-between;margin-top:28px}
+  .stamp{border:1px dashed #9aa3ad;height:120px;width:45%;display:flex;align-items:center;justify-content:center;color:#9aa3ad;border-radius:6px}
+  .meta{margin-top:18px;font-size:12px;color:#666}
+  @media (max-width:980px){.wrap{grid-template-columns:1fr}.certificate{transform:scale(.9);transform-origin:top left}}
+  @media print{body{background:#fff}.wrap{display:block}aside{display:none}.certificate{border:none;width:auto;min-height:auto;padding:32px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside>
+    <h1>Formulaire – Certificat médical CPTS</h1>
+    <div class="card">
+      <h2>Médecin</h2>
+      <label>Nom et prénom du médecin</label>
+      <input id="medecin" type="text" placeholder="Dr Nom Prénom"/>
+      <label>Qualité</label>
+      <div>
+        <label><input type="radio" name="qualite" value="Médecin traitant" checked> Médecin traitant</label>
+        <label><input type="radio" name="qualite" value="Autre"> Autre</label>
+      </div>
+
+      <h2>Patient</h2>
+      <label>Nom et prénom</label>
+      <input id="patient" type="text" placeholder="Nom Prénom"/>
+      <div class="row">
+        <div><label>Date de naissance</label><input id="naissance" type="date"/></div>
+        <div><label>Commune de résidence</label><input id="commune" type="text" placeholder="Ville"/></div>
+      </div>
+      <div class="row3">
+        <div><label>Taille (cm)</label><input id="taille" type="number" min="0" step="1" placeholder="170"/></div>
+        <div><label>Poids (kg)</label><input id="poids" type="number" min="0" step="0.1" placeholder="65.0"/></div>
+        <div><label>Périmètre abdominal (cm)</label><input id="pa" type="number" min="0" step="1" placeholder="90"/></div>
+      </div>
+
+      <h2>Pathologies</h2>
+      <label>Pathologie principale</label>
+      <input id="patho1" type="text" placeholder="Ex : Diabète de type 2"/>
+      <label>Pathologies secondaires</label>
+      <textarea id="patho2" rows="2" placeholder="Ex : HTA, dyslipidémie"></textarea>
+
+      <h2>Signature</h2>
+      <div class="row">
+        <div><label>Lieu</label><input id="lieu" type="text" placeholder="Ville"/></div>
+        <div><label>Date</label><input id="date" type="date"/></div>
+      </div>
+
+      <div class="btns">
+        <button class="primary" onclick="fillToday()">Date du jour</button>
+        <button onclick="resetForm()">Effacer</button>
+        <button onclick="window.print()">Imprimer / PDF</button>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="preview-wrap">
+      <section class="certificate" id="preview">
+        <div class="cert-header">
+          <div class="org">CPTS Ouest Rhodanien</div>
+        </div>
+        <div class="title">Certificat médical</div>
+        <div class="sub">Certificat de non contre-indication à la pratique d’activités physiques adaptées.</div>
+
+        <div class="field">
+          <span class="lab">Je soussigné(e)</span> <b id="p_medecin">Dr …</b>, <span id="p_qualite">médecin traitant</span>,
+          <span class="lab">certifie avoir examiné ce jour :</span>
+        </div>
+
+        <div class="grid">
+          <div>
+            <div class="field"><span class="lab">M./Mme</span> <b id="p_patient">Nom Prénom</b></div>
+            <div class="row" style="gap:12px">
+              <div class="field"><span class="lab">Né(e) le</span> <b id="p_naissance">—</b></div>
+              <div class="field"><span class="lab">Commune</span> <b id="p_commune">—</b></div>
+            </div>
+          </div>
+          <div>
+            <div class="row3" style="gap:8px">
+              <div class="field"><span class="lab">Taille</span> <b id="p_taille">—</b> cm</div>
+              <div class="field"><span class="lab">Poids</span> <b id="p_poids">—</b> kg</div>
+              <div class="field"><span class="lab">Périmètre abdominal</span> <b id="p_pa">—</b> cm</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field"><span class="lab">Pathologie principale :</span> <b id="p_patho1">—</b></div>
+        <div class="field"><span class="lab">Pathologies secondaires :</span> <b id="p_patho2">—</b></div>
+
+        <div class="field">Atteste qu’il/elle ne présente pas de contre-indication à la pratique d’une activité physique adaptée à son état de santé.</div>
+
+        <div class="sign-row">
+          <div>
+            <div class="field">Fait à <b id="p_lieu">—</b>, le <b id="p_date">—</b></div>
+            <div class="meta">Certificat valable à la date de signature et sous réserve d’évolution de l’état de santé.</div>
+          </div>
+          <div class="stamp">Cachet et signature du praticien</div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+  const byId=id=>document.getElementById(id);
+  const map=[["medecin","p_medecin",v=>v||"Dr …"],["patient","p_patient",v=>v||"Nom Prénom"],["naissance","p_naissance",v=>v||"—"],["commune","p_commune",v=>v||"—"],["taille","p_taille",v=>v||"—"],["poids","p_poids",v=>v||"—"],["pa","p_pa",v=>v||"—"],["patho1","p_patho1",v=>v||"—"],["patho2","p_patho2",v=>v||"—"],["lieu","p_lieu",v=>v||"—"],["date","p_date",v=>v||"—"]];
+  function update(){for(const[s,d,f]of map){const el=byId(s);const val=(el&&el.value)?el.value.trim():"";byId(d).textContent=f(val);}const q=document.querySelector('input[name="qualite"]:checked')?.value||"Médecin traitant";byId("p_qualite").textContent=q.toLowerCase();}
+  document.querySelectorAll("input,textarea,select").forEach(el=>{el.addEventListener("input",update);el.addEventListener("change",update)});
+  document.querySelectorAll('input[name="qualite"]').forEach(el=>el.addEventListener("change",update));
+  function fillToday(){const d=new Date();const iso=d.toISOString().slice(0,10);byId("date").value=iso;update();}
+  function resetForm(){document.querySelectorAll("input[type=text],input[type=number],textarea").forEach(el=>el.value="");document.querySelectorAll("input[type=date]").forEach(el=>el.value="");document.querySelector('input[name=qualite][value="Médecin traitant"]').checked=true;update();}
+  fillToday();update();
+</script>
+</body>
+</html>
